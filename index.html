@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Grand Line of Grammar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F0EAD6; /* Parchment color */
+            background-image: url('https://www.transparenttextures.com/patterns/old-map.png');
+        }
+        .font-bangers {
+            font-family: 'Bangers', cursive;
+        }
+        .onepiece-container {
+            background-color: rgba(255, 250, 235, 0.9); /* Lighter parchment */
+            border: 4px solid #8B4513; /* Wood border */
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -2px rgba(0, 0, 0, 0.2);
+        }
+        .onepiece-title {
+            color: #D2691E; /* Burnt orange */
+            text-shadow: 2px 2px #5C4033; /* Dark brown shadow */
+        }
+        .onepiece-button {
+            background-color: #D2691E;
+            color: white;
+            font-family: 'Bangers', cursive;
+            letter-spacing: 2px;
+            border: 2px solid #8B4513;
+            border-radius: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            text-shadow: 1px 1px #8B4513;
+        }
+        .onepiece-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+            background-color: #CD5C5C; /* Indian Red */
+        }
+        
+        /* === CHOICE BUTTONS - UPDATED FOR CLARITY === */
+        .choice-button {
+            background-color: #A0522D; /* Sienna - A clearer, brighter brown */
+            border: 2px solid #5C4033; /* Darker border for more definition */
+            color: #FFF8DC; /* Cornsilk - A warm, parchment-like white for text */
+            font-weight: 700; /* Bolder text */
+            letter-spacing: 0.5px;
+            box-shadow: 0 3px 5px rgba(0, 0, 0, 0.25);
+            transition: all 0.2s ease-in-out;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5); /* Text shadow for readability */
+        }
+        .choice-button:hover {
+            background-color: #8B4513; /* Darkens to SaddleBrown on hover */
+            transform: translateY(-2px);
+            box-shadow: 0 5px 8px rgba(0, 0, 0, 0.3);
+        }
+        .choice-button.correct {
+            background-color: #22c55e; /* Green-500 */
+            border-color: #166534;
+            color: white;
+        }
+        .choice-button.wrong {
+            background-color: #ef4444; /* Red-500 */
+            border-color: #991b1b;
+            color: white;
+        }
+        .choice-button:disabled {
+            opacity: 0.8;
+            cursor: not-allowed;
+        }
+        
+        .explanation-box {
+            background-color: #FFF8DC; /* Cornsilk */
+            border-left: 5px solid #D2691E;
+            padding: 1rem;
+            margin-top: 1rem;
+            border-radius: 0.5rem;
+        }
+        .progress-bar-container {
+            width: 100%;
+            background-color: #D3D3D3;
+            border-radius: 9999px;
+            overflow: hidden;
+            border: 2px solid #8B4513;
+        }
+        .progress-bar {
+            height: 1.5rem;
+            background-color: #4CAF50;
+            width: 0%;
+            transition: width 0.5s ease-in-out;
+            text-align: center;
+            color: white;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="game-container" class="onepiece-container w-full max-w-3xl mx-auto p-6 md:p-8 text-center">
+
+        <!-- Header -->
+        <header class="mb-6">
+            <h1 class="font-bangers text-4xl md:text-6xl onepiece-title">The Grand Line of Grammar</h1>
+            <div id="score-display" class="text-xl font-semibold text-gray-700 mt-4 hidden">
+                <span>Correct: <span id="correct-score">0</span></span> | 
+                <span>Wrong: <span id="wrong-score">0</span></span>
+            </div>
+            <div id="progress-container" class="progress-bar-container mt-4 hidden">
+                <div id="progress-bar" class="progress-bar"></div>
+            </div>
+        </header>
+
+        <main id="main-content">
+            <!-- Sections will be injected here by JavaScript -->
+        </main>
+
+        <footer id="footer-controls" class="mt-6">
+             <!-- Navigation buttons will be injected here -->
+        </footer>
+    </div>
+
+    <script>
+        const gameContainer = document.getElementById('game-container');
+        const mainContent = document.getElementById('main-content');
+        const footerControls = document.getElementById('footer-controls');
+        const scoreDisplay = document.getElementById('score-display');
+        const correctScoreEl = document.getElementById('correct-score');
+        const wrongScoreEl = document.getElementById('wrong-score');
+        const progressContainer = document.getElementById('progress-container');
+        const progressBar = document.getElementById('progress-bar');
+
+        let correctScore = 0;
+        let wrongScore = 0;
+        let currentSectionIndex = 0;
+        let currentQuestionIndex = 0;
+
+        const sections = [
+            // 0: Welcome
+            {
+                type: 'explanation',
+                title: 'Welcome, Pirate!',
+                content: `
+                    <p class="text-lg text-gray-800">Ready for an adventure? We're going on a quest to master English grammar!</p>
+                    <p class="mt-4 text-gray-700">You'll learn about Subject Pronouns and the Verb "to be". Let's get this treasure!</p>
+                `,
+                buttonText: "Let's Go!"
+            },
+            // 1: Pronoun Explanation
+            {
+                type: 'explanation',
+                title: 'Part 1: The Subject Pronouns',
+                content: `
+                    <p class="text-left text-gray-700 mb-4">Subject pronouns are words that replace the name of a person or thing (a noun) doing an action. We use them so we don't have to repeat the same name over and over. It makes our sentences smoother!</p>
+                    <p class="text-left text-gray-700 font-semibold mb-2">For example, instead of saying "Luffy is a captain. Luffy is strong," we say, "Luffy is a captain. <strong>He</strong> is strong."</p>
+                    <h3 class="font-bold text-xl text-left mt-6 mb-2 text-gray-800">The Pronoun Crew:</h3>
+                    <ul class="list-disc list-inside text-left text-lg text-gray-700 space-y-2">
+                        <li><strong>I</strong> = <strong>أنا</strong> (Ana)</li>
+                        <li><strong>You</strong> = <strong>أنت / أنتِ</strong> (Anta/Anti)</li>
+                        <li><strong>He</strong> = <strong>هو</strong> (Huwa) - for a male</li>
+                        <li><strong>She</strong> = <strong>هي</strong> (Hiya) - for a female</li>
+                        <li><strong>It</strong> = <strong>هو / هي</strong> (Huwa/Hiya) - for an animal or thing</li>
+                        <li><strong>We</strong> = <strong>نحن</strong> (Nahnu) - for a group including yourself</li>
+                        <li><strong>You</strong> = <strong>أنتم</strong> (Antum) - for a group of people you're talking to</li>
+                        <li><strong>They</strong> = <strong>هم</strong> (Hum) - for a group of other people</li>
+                    </ul>
+                `,
+                buttonText: "Time for a Quiz!"
+            },
+            // 2: Pronoun Quiz
+            {
+                type: 'quiz',
+                title: 'Quiz: Choose the right Pronoun!',
+                questions: [
+                    {
+                        question: "Nami is the navigator. ___ is very smart.",
+                        choices: ["He", "She", "It", "They"],
+                        answer: "She",
+                        explanation: "'She' is the correct pronoun for a female like Nami."
+                    },
+                    {
+                        question: "Zoro is a swordsman. ___ uses three swords.",
+                        choices: ["I", "She", "He", "We"],
+                        answer: "He",
+                        explanation: "'He' is the correct pronoun for a male like Zoro."
+                    },
+                    {
+                        question: "The Going Merry is a ship. ___ was a great friend.",
+                        choices: ["He", "She", "It", "They"],
+                        answer: "It",
+                        explanation: "'It' is the correct pronoun for a thing, like a ship."
+                    },
+                    {
+                        question: "Luffy and Usopp are friends. ___ are funny.",
+                        choices: ["They", "We", "She", "He"],
+                        answer: "They",
+                        explanation: "'They' is the correct pronoun for a group of other people (Luffy and Usopp)."
+                    }
+                ]
+            },
+            // 3: Verb to be Explanation
+            {
+                type: 'explanation',
+                title: 'Part 2: The Verb "to be"',
+                content: `
+                    <p class="text-left text-gray-700 mb-4">Excellent! Now let's learn about the verb 'to be'. This is one of the most important verbs in English. It tells us what someone or something <strong>is</strong>, or what state they are in.</p>
+                    <p class="text-left text-gray-700 font-semibold mb-2">The verb 'to be' changes its form depending on the subject pronoun. Its main forms are <strong>am, is,</strong> and <strong>are</strong>.</p>
+                    <h3 class="font-bold text-xl text-left mt-6 mb-2 text-gray-800">How to Match Them:</h3>
+                    <ul class="list-disc list-inside text-left text-lg text-gray-700 space-y-2">
+                        <li>I &rarr; <strong>am</strong> (I am Monkey D. Luffy.)</li>
+                        <li>He / She / It &rarr; <strong>is</strong> (He is a swordsman. She is a navigator. It is a ship.)</li>
+                        <li>We / You / They &rarr; <strong>are</strong> (We are the Straw Hat Pirates. You are strong. They are powerful.)</li>
+                    </ul>
+                `,
+                buttonText: "Let's Practice!"
+            },
+            // 4: Verb 'to be' Quiz with Pronouns
+            {
+                type: 'quiz',
+                title: 'Quiz: Verb "to be" with Pronouns',
+                questions: [
+                    {
+                        question: "I ___ going to be the King of the Pirates!",
+                        choices: ["is", "am", "are"],
+                        answer: "am",
+                        explanation: "With the pronoun 'I', we always use 'am'."
+                    },
+                    {
+                        question: "He ___ a great cook.",
+                        choices: ["am", "is", "are"],
+                        answer: "is",
+                        explanation: "With pronouns 'He', 'She', or 'It', we use 'is'."
+                    },
+                    {
+                        question: "They ___ the strongest crew on the sea.",
+                        choices: ["is", "am", "are"],
+                        answer: "are",
+                        explanation: "With pronouns 'They', 'We', or 'You', we use 'are'."
+                    },
+                    {
+                        question: "She ___ reading a history book.",
+                        choices: ["are", "am", "is"],
+                        answer: "is",
+                        explanation: "With the pronoun 'She', we use 'is'."
+                    }
+                ]
+            },
+            // 5: Verb 'to be' Quiz in Context
+            {
+                type: 'quiz',
+                title: 'Quiz: Verb "to be" in Real Context',
+                questions: [
+                    {
+                        question: "The One Piece treasure ___ real!",
+                        choices: ["is", "am", "are"],
+                        answer: "is",
+                        explanation: "'The One Piece treasure' can be replaced by 'It', so we use 'is'."
+                    },
+                    {
+                        question: "Chopper ___ a doctor.",
+                        choices: ["am", "is", "are"],
+                        answer: "is",
+                        explanation: "'Chopper' can be replaced by 'He', so we use 'is'."
+                    },
+                    {
+                        question: "The Marines ___ our enemies.",
+                        choices: ["is", "am", "are"],
+                        answer: "are",
+                        explanation: "'The Marines' is a plural noun (like 'They'), so we use 'are'."
+                    }
+                ]
+            },
+            // 6: Final Combined Quiz
+            {
+                type: 'quiz',
+                title: 'Final Challenge!',
+                questions: [
+                    {
+                        question: "Shanks has red hair. ___ is a Yonko.",
+                        choices: ["She", "He", "It"],
+                        answer: "He",
+                        explanation: "'Shanks' is a male name, so we use the pronoun 'He'."
+                    },
+                    {
+                        question: "My friends and I are pirates. ___ are a team.",
+                        choices: ["They", "He", "We"],
+                        answer: "We",
+                        explanation: "When you are part of the group ('My friends and I'), you use 'We'."
+                    },
+                    {
+                        question: "The ocean ___ vast and full of adventure.",
+                        choices: ["are", "am", "is"],
+                        answer: "is",
+                        explanation: "'The ocean' can be replaced by 'It', so we use 'is'."
+                    },
+                    {
+                        question: "Robin and Franky ___ on the ship.",
+                        choices: ["is", "are", "am"],
+                        answer: "are",
+                        explanation: "'Robin and Franky' is a plural subject (like 'They'), so we use 'are'."
+                    }
+                ]
+            },
+            // 7: Final Message
+            {
+                type: 'final',
+                title: 'You Found the Treasure!',
+                message: "Great job, kind Human! Never stop practicing.",
+            }
+        ];
+
+        function renderSection() {
+            const section = sections[currentSectionIndex];
+            mainContent.innerHTML = '';
+            footerControls.innerHTML = '';
+
+            const titleEl = document.createElement('h2');
+            titleEl.className = 'font-bangers text-3xl md:text-4xl text-gray-800 mb-4';
+            titleEl.textContent = section.title;
+            mainContent.appendChild(titleEl);
+            
+            if (section.type === 'explanation' || section.type === 'final') {
+                scoreDisplay.classList.add('hidden');
+                progressContainer.classList.add('hidden');
+            } else {
+                scoreDisplay.classList.remove('hidden');
+                progressContainer.classList.remove('hidden');
+            }
+
+            if (section.type === 'explanation') {
+                const contentEl = document.createElement('div');
+                contentEl.innerHTML = section.content;
+                mainContent.appendChild(contentEl);
+
+                const nextButton = document.createElement('button');
+                nextButton.textContent = section.buttonText;
+                nextButton.className = 'onepiece-button mt-6';
+                nextButton.onclick = () => {
+                    currentSectionIndex++;
+                    renderSection();
+                };
+                footerControls.appendChild(nextButton);
+            } else if (section.type === 'quiz') {
+                currentQuestionIndex = 0;
+                renderQuestion();
+            } else if (section.type === 'final') {
+                const messageEl = document.createElement('p');
+                messageEl.className = 'text-2xl font-bold text-gray-800 my-8';
+                messageEl.textContent = section.message;
+                mainContent.appendChild(messageEl);
+
+                const finalScoreEl = document.createElement('div');
+                finalScoreEl.className = 'text-xl mt-4';
+                finalScoreEl.innerHTML = `Your Final Score:<br><span class="font-bold text-green-600">Correct: ${correctScore}</span> | <span class="font-bold text-red-600">Wrong: ${wrongScore}</span>`;
+                mainContent.appendChild(finalScoreEl);
+
+                const restartButton = document.createElement('button');
+                restartButton.textContent = "Play Again!";
+                restartButton.className = 'onepiece-button mt-8';
+                restartButton.onclick = () => {
+                    correctScore = 0;
+                    wrongScore = 0;
+                    currentSectionIndex = 0;
+                    updateScore();
+                    renderSection();
+                };
+                footerControls.appendChild(restartButton);
+            }
+        }
+        
+        function updateProgressBar() {
+            const currentQuiz = sections[currentSectionIndex].questions;
+            const totalQuestionsInQuiz = currentQuiz.length;
+            const progress = (currentQuestionIndex / totalQuestionsInQuiz) * 100;
+            progressBar.style.width = `${progress}%`;
+            progressBar.textContent = `${currentQuestionIndex} / ${totalQuestionsInQuiz}`;
+        }
+
+        function renderQuestion() {
+            const quiz = sections[currentSectionIndex];
+            const question = quiz.questions[currentQuestionIndex];
+            mainContent.innerHTML = ''; // Clear previous content
+            footerControls.innerHTML = '';
+
+            updateProgressBar();
+
+            const titleEl = document.createElement('h2');
+            titleEl.className = 'font-bangers text-3xl md:text-4xl text-gray-800 mb-4';
+            titleEl.textContent = quiz.title;
+            mainContent.appendChild(titleEl);
+
+            const questionText = document.createElement('p');
+            questionText.className = 'text-xl md:text-2xl text-gray-700 my-6';
+            questionText.textContent = question.question;
+            mainContent.appendChild(questionText);
+
+            const choicesContainer = document.createElement('div');
+            choicesContainer.className = 'grid grid-cols-1 md:grid-cols-2 gap-4 mt-4';
+            
+            question.choices.forEach(choice => {
+                const button = document.createElement('button');
+                button.textContent = choice;
+                button.className = 'choice-button w-full p-4 rounded-lg text-lg';
+                button.onclick = () => checkAnswer(choice, button, question);
+                choicesContainer.appendChild(button);
+            });
+
+            mainContent.appendChild(choicesContainer);
+        }
+
+        function checkAnswer(selectedChoice, button, question) {
+            const isCorrect = selectedChoice === question.answer;
+            
+            // Disable all buttons
+            const allChoiceButtons = mainContent.querySelectorAll('.choice-button');
+            allChoiceButtons.forEach(btn => {
+                btn.disabled = true;
+                if(btn.textContent === question.answer) {
+                    btn.classList.add('correct');
+                }
+            });
+
+            if (isCorrect) {
+                correctScore++;
+                button.classList.add('correct');
+            } else {
+                wrongScore++;
+                button.classList.add('wrong');
+                
+                const explanationEl = document.createElement('div');
+                explanationEl.className = 'explanation-box text-left';
+                explanationEl.innerHTML = `<p class="font-bold">Not quite!</p><p>${question.explanation}</p>`;
+                mainContent.appendChild(explanationEl);
+            }
+            updateScore();
+            
+            // Show next button
+            const nextButton = document.createElement('button');
+            nextButton.textContent = 'Next Question';
+            nextButton.className = 'onepiece-button mt-6';
+            nextButton.onclick = () => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < sections[currentSectionIndex].questions.length) {
+                    renderQuestion();
+                } else {
+                    currentSectionIndex++;
+                    renderSection();
+                }
+            };
+            footerControls.appendChild(nextButton);
+        }
+
+        function updateScore() {
+            correctScoreEl.textContent = correctScore;
+            wrongScoreEl.textContent = wrongScore;
+        }
+
+        // Initial render
+        renderSection();
+    </script>
+
+</body>
+</html>
+
